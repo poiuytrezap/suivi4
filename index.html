@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12161B">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SUIVI">
+<meta name="description" content="Suivi local du poids, de la nutrition, des mensurations et des performances.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Suivi — panneau</title>
+<style>
+:root{
+  --panel:#12161B;--panel-2:#181D24;--panel-3:#1E242C;--panel-4:#242B34;
+  --rule:#2A323C;--rule-2:#3A4653;--text:#D2D9E2;--dim:#8491A0;--dimmer:#596675;
+  --nominal:#3FB950;--warn:#D29922;--alarm:#F85149;--setpoint:#58A6FF;--measure:#39C5CF;
+  --violet:#A371F7;--radius:7px;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+  --cond:"Arial Narrow","Roboto Condensed",system-ui,sans-serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--panel);color:var(--text);font-family:var(--sans);font-size:15px;overscroll-behavior-y:none}
+body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit}
+button{touch-action:manipulation}
+header{position:sticky;top:0;z-index:30;background:rgba(18,22,27,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--rule);padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px}
+.brand{font-family:var(--cond);font-weight:800;font-size:19px;letter-spacing:.14em;text-transform:uppercase}.brand span{color:var(--dimmer)}
+.hdr-r{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--dim);text-align:right}
+main{padding:12px;max-width:1100px;margin:auto}.view{min-width:0}
+.layout{display:grid;gap:12px}.layout>*{min-width:0}
+@media(min-width:800px){.layout.two{grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr)}.sticky-side{position:sticky;top:72px;align-self:start}}
+.panel{background:var(--panel-2);border:1px solid var(--rule);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+.panel-h{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--rule);background:var(--panel-3)}
+.panel-t{font-family:var(--cond);font-weight:700;font-size:13px;letter-spacing:.13em;text-transform:uppercase;color:var(--dim)}
+.panel-b{padding:12px}.eyebrow{font-family:var(--cond);font-weight:700;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dimmer)}
+.led{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block}.led-nominal{background:var(--nominal);box-shadow:0 0 8px var(--nominal)}.led-warn{background:var(--warn);box-shadow:0 0 8px var(--warn)}.led-alarm{background:var(--alarm);box-shadow:0 0 8px var(--alarm);animation:pulse 1.6s infinite}.led-off{background:var(--dimmer)}
+@keyframes pulse{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){.led-alarm{animation:none}}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}.big{font-family:var(--mono);font-size:34px;font-weight:550;letter-spacing:-.035em;line-height:1}.unit{font-family:var(--cond);font-size:13px;color:var(--dim);letter-spacing:.08em;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.grid.one{grid-template-columns:1fr}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(min-width:600px){.grid.responsive{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.field{background:var(--panel-3);border:1px solid var(--rule);border-radius:5px;padding:8px 10px;min-width:0}.field label{display:block;font-family:var(--cond);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dimmer);margin-bottom:4px}.field input,.field select,.field textarea{width:100%;background:transparent;border:none;color:var(--text);font-family:var(--mono);font-size:18px;padding:0;outline:none;font-variant-numeric:tabular-nums;min-width:0}.field select,.field textarea{font-family:var(--sans);font-size:15px}.field textarea{resize:vertical;min-height:62px;line-height:1.4}.field:focus-within{border-color:var(--setpoint);box-shadow:0 0 0 1px rgba(88,166,255,.18)}.field.set{border-color:var(--rule-2)}.field.invalid{border-color:var(--alarm)}
+button{font-family:var(--cond);font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-radius:5px;border:1px solid var(--rule-2);background:var(--panel-3);color:var(--text);padding:11px 14px;font-size:13px;cursor:pointer}button:hover{border-color:var(--dim)}button:active{background:var(--rule)}button.primary{background:var(--setpoint);border-color:var(--setpoint);color:#08121F}button.danger{border-color:rgba(248,81,73,.55);color:var(--alarm)}button.ghost{background:transparent}button.small{padding:7px 9px;font-size:11px}button.wide{width:100%}button:disabled{opacity:.45;cursor:not-allowed}.row{display:flex;gap:8px;align-items:center}.row.wrap{flex-wrap:wrap}.grow{flex:1;min-width:0}
+.quickbar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}.quickbar button{padding:9px 4px;font-size:10px;letter-spacing:.04em}
+.progress{height:6px;border-radius:99px;background:var(--panel-4);overflow:hidden}.progress>span{display:block;height:100%;background:var(--nominal);transition:width .2s ease}.progress.warn>span{background:var(--warn)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{border:1px solid var(--rule);background:var(--panel-3);color:var(--dim);padding:5px 8px;border-radius:99px;font-size:11px}.chip strong{font-family:var(--mono);color:var(--text);font-weight:500}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;background:rgba(24,29,36,.97);backdrop-filter:blur(14px);border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom)}nav button{flex:1;border:none;background:none;border-radius:0;color:var(--dimmer);padding:14px 2px 12px;border-top:2px solid transparent;font-size:11px;letter-spacing:.05em}nav button[aria-selected=true]{color:var(--setpoint);border-top-color:var(--setpoint);background:rgba(88,166,255,.06)}
+table{width:100%;border-collapse:collapse;font-size:13px}th{font-family:var(--cond);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dimmer);text-align:right;padding:6px;border-bottom:1px solid var(--rule);font-weight:700}th:first-child,td:first-child{text-align:left}td{padding:7px 6px;border-bottom:1px solid var(--panel-3);font-family:var(--mono);font-size:12px;text-align:right;font-variant-numeric:tabular-nums;vertical-align:top}td.name{font-family:var(--sans);font-size:12.5px;text-align:left;color:var(--dim)}
+.pos{color:var(--nominal)}.neg{color:var(--alarm)}.warn{color:var(--warn)}.neu{color:var(--dim)}
+.note{background:var(--panel-3);border-left:3px solid var(--warn);padding:10px 12px;font-size:13px;line-height:1.55;margin-top:10px;border-radius:0 5px 5px 0}.note.alarm{border-left-color:var(--alarm)}.note.info{border-left-color:var(--setpoint)}.note.ok{border-left-color:var(--nominal)}.note b{color:var(--text)}
+.hide{display:none!important}.center{text-align:center;color:var(--dim);padding:40px 20px;font-size:14px}.kv{display:flex;justify-content:space-between;gap:15px;padding:6px 0;border-bottom:1px solid var(--panel-3);font-size:13px}.kv:last-child{border:none}.kv .k{color:var(--dim)}.kv .v{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right}.ic{color:var(--dimmer);font-size:11px;line-height:1.45}
+summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}.details-h{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--panel-3);border-bottom:1px solid transparent}.details-h:after{content:"+";font-family:var(--mono);color:var(--dim)}details[open] .details-h{border-bottom-color:var(--rule)}details[open] .details-h:after{content:"−"}
+svg{display:block;width:100%;height:auto}.spin{width:16px;height:16px;border:2px solid var(--rule-2);border-top-color:var(--setpoint);border-radius:50%;animation:sp .7s linear infinite;display:inline-block;vertical-align:-3px}@keyframes sp{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:12px;right:12px;bottom:calc(82px + env(safe-area-inset-bottom));background:var(--nominal);color:#06140A;padding:11px 14px;border-radius:5px;font-family:var(--cond);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:13px;text-align:center;z-index:80;box-shadow:0 10px 30px rgba(0,0,0,.35)}.toast.alarm{background:var(--alarm);color:#1A0505}.toast.warn{background:var(--warn);color:#1A1000}
+.gauge{padding:14px 12px 10px}.gauge-top{display:flex;align-items:baseline;gap:10px;margin-bottom:16px}.verdict-w{font-family:var(--cond);font-weight:800;font-size:26px;letter-spacing:.1em;text-transform:uppercase}.v-nominal{color:var(--nominal)}.v-alarm{color:var(--alarm)}.v-warn{color:var(--warn)}.gauge-msg{font-size:13.5px;color:var(--dim);line-height:1.5;margin-top:12px}.gauge-msg b{color:var(--text);font-weight:600}
+.metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.metric{background:var(--panel-3);border:1px solid var(--rule);border-radius:5px;padding:10px}.metric .value{font-family:var(--mono);font-size:19px;margin-top:4px}.metric .label{font-family:var(--cond);font-size:10px;text-transform:uppercase;letter-spacing:.11em;color:var(--dimmer)}
+dialog{width:min(680px,calc(100% - 18px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--rule-2);border-radius:9px;background:var(--panel-2);color:var(--text);box-shadow:0 20px 80px rgba(0,0,0,.65)}dialog::backdrop{background:rgba(0,0,0,.68);backdrop-filter:blur(3px)}.dialog-h{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;background:var(--panel-3);border-bottom:1px solid var(--rule);padding:11px 12px}.dialog-b{padding:12px;overflow:auto}.dialog-f{position:sticky;bottom:0;display:flex;gap:8px;background:var(--panel-3);border-top:1px solid var(--rule);padding:10px 12px}.exercise{border:1px solid var(--rule);border-radius:6px;margin:10px 0;overflow:hidden}.exercise-h{display:flex;align-items:center;gap:8px;padding:8px;background:var(--panel-3)}.exercise-b{padding:8px}.drag{color:var(--dimmer);font-family:var(--mono)}
+.banner{display:flex;align-items:center;gap:10px;background:rgba(88,166,255,.1);border:1px solid rgba(88,166,255,.35);border-radius:6px;padding:10px 12px;margin-bottom:12px;font-size:13px}.banner button{margin-left:auto}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:380px){.grid.three{grid-template-columns:1fr 1fr}.big{font-size:30px}.quickbar{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">SUIVI<span>/</span>PANEL</div>
+  <div class="hdr-r"><span id="hdr-stat">—</span></div>
+</header>
+<main>
+  <div id="update-banner" class="banner hide"><span>Une nouvelle version est prête.</span><button class="small primary" id="b-update">Mettre à jour</button></div>
+
+  <section id="v-saisie" class="view">
+    <div class="layout two">
+      <div>
+        <div class="panel">
+          <div class="panel-h"><span class="led led-off" id="led-jour"></span><span class="panel-t">Journée</span><span class="hdr-r num" id="jour-lbl"></span></div>
+          <div class="panel-b">
+            <div class="row" style="margin-bottom:10px">
+              <button id="b-prev" aria-label="Jour précédent" style="flex:0 0 44px">‹</button>
+              <input type="date" id="d-jour" class="num grow" style="background:var(--panel-3);border:1px solid var(--rule);border-radius:5px;color:var(--text);padding:9px;font-size:14px">
+              <button id="b-next" aria-label="Jour suivant" style="flex:0 0 44px">›</button>
+            </div>
+            <div class="quickbar">
+              <button id="b-today">Aujourd'hui</button><button id="b-copy">Copier J−1</button><button id="b-rest">Repos</button><button id="b-session">Séance +</button>
+            </div>
+            <div class="row" style="margin:4px 0 12px"><div class="progress grow" id="completion-bar"><span style="width:0"></span></div><span class="num ic" id="completion-lbl">0%</span></div>
+            <div class="grid responsive">
+              <div class="field"><label for="f-poids">Poids · kg</label><input id="f-poids" type="number" step="0.1" inputmode="decimal" placeholder="—"></div>
+              <div class="field"><label for="f-calories">Calories</label><input id="f-calories" type="number" inputmode="numeric" placeholder="—"></div>
+              <div class="field"><label for="f-proteines">Protéines · g</label><input id="f-proteines" type="number" inputmode="numeric" placeholder="—"></div>
+              <div class="field"><label for="f-pas">Pas</label><input id="f-pas" type="number" inputmode="numeric" placeholder="—"></div>
+              <div class="field"><label for="f-sommeil_h">Sommeil · h</label><input id="f-sommeil_h" type="number" step="0.25" inputmode="decimal" placeholder="—"></div>
+              <div class="field"><label for="f-seance">Séance</label><select id="f-seance"><option value="">—</option><option>Push A</option><option>Pull</option><option>Push B</option><option>Lower</option><option>Upper</option><option>Full Body</option><option>Repos</option></select></div>
+              <div class="field"><label for="f-energie">Énergie · 1–5</label><input id="f-energie" type="number" min="1" max="5" step="1" inputmode="numeric" placeholder="—"></div>
+              <div class="field"><label for="f-faim">Faim · 1–5</label><input id="f-faim" type="number" min="1" max="5" step="1" inputmode="numeric" placeholder="—"></div>
+              <div class="field"><label for="f-seance_min">Durée séance · min</label><input id="f-seance_min" type="number" inputmode="numeric" placeholder="—"></div>
+            </div>
+          </div>
+        </div>
+
+        <details class="panel">
+          <summary class="details-h"><span class="panel-t">Nutrition détaillée</span><span class="ic">macros + cardio</span></summary>
+          <div class="panel-b"><div class="grid responsive">
+            <div class="field"><label for="f-glucides">Glucides · g</label><input id="f-glucides" type="number" inputmode="numeric" placeholder="—"></div>
+            <div class="field"><label for="f-lipides">Lipides · g</label><input id="f-lipides" type="number" inputmode="numeric" placeholder="—"></div>
+            <div class="field"><label for="f-cardio">Cardio · min</label><input id="f-cardio" type="number" inputmode="numeric" placeholder="—"></div>
+          </div></div>
+        </details>
+
+        <details class="panel">
+          <summary class="details-h"><span class="panel-t">Mensurations</span><span class="ic">à saisir selon ton rythme</span></summary>
+          <div class="panel-b"><div class="grid responsive">
+            <div class="field"><label for="f-tour_taille">Tour de taille · cm</label><input id="f-tour_taille" type="number" step="0.1" inputmode="decimal" placeholder="—"></div>
+            <div class="field"><label for="f-tour_poitrine">Poitrine · cm</label><input id="f-tour_poitrine" type="number" step="0.1" inputmode="decimal" placeholder="—"></div>
+            <div class="field"><label for="f-tour_bras">Bras · cm</label><input id="f-tour_bras" type="number" step="0.1" inputmode="decimal" placeholder="—"></div>
+            <div class="field"><label for="f-tour_cuisse">Cuisse · cm</label><input id="f-tour_cuisse" type="number" step="0.1" inputmode="decimal" placeholder="—"></div>
+            <div class="field"><label for="f-bodyfat">Masse grasse estimée · %</label><input id="f-bodyfat" type="number" step="0.1" min="2" max="60" inputmode="decimal" placeholder="—"></div>
+            <div class="field"><label for="f-fc_repos">FC repos · bpm</label><input id="f-fc_repos" type="number" min="25" max="220" inputmode="numeric" placeholder="—"></div>
+          </div></div>
+        </details>
+
+        <div class="panel"><div class="panel-h"><span class="panel-t">Note du jour</span></div><div class="panel-b"><div class="field"><label for="f-notes">Contexte, douleur, technique, rétention…</label><textarea id="f-notes" placeholder="Optionnel"></textarea></div></div></div>
+      </div>
+
+      <aside class="sticky-side">
+        <div class="panel"><div class="panel-h"><span class="panel-t">7 derniers jours</span><span class="hdr-r" id="week-range">—</span></div><div class="panel-b" id="week-summary"></div></div>
+        <div class="panel"><div class="panel-h"><span class="panel-t">Données</span></div><div class="panel-b">
+          <div class="kv"><span class="k">Jours</span><span class="v" id="s-jours">0</span></div><div class="kv"><span class="k">Séances</span><span class="v" id="s-seances">0</span></div><div class="kv"><span class="k">Taille</span><span class="v" id="s-taille">0 Ko</span></div><div class="kv"><span class="k">Dernier export</span><span class="v" id="s-export">jamais</span></div>
+          <div class="row" style="margin-top:12px"><button class="wide" id="b-export">Exporter</button><button class="wide" id="b-import">Importer</button></div><input type="file" id="f-file" accept=".json,application/json" class="hide">
+          <div class="note info"><b>Sauvegarde locale uniquement.</b> Exporte régulièrement. L'application conserve aussi cinq points de restauration locaux.</div>
+        </div></div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="v-analyse" class="view hide"></section>
+  <section id="v-perfs" class="view hide"></section>
+
+  <section id="v-reglages" class="view hide">
+    <div class="layout two">
+      <div>
+        <div class="panel"><div class="panel-h"><span class="panel-t">Objectif</span></div><div class="panel-b"><div class="grid responsive">
+          <div class="field"><label for="s-phase">Phase</label><select id="s-phase"><option value="bulk">Prise de masse</option><option value="cut">Perte de masse</option><option value="maintenance">Maintien</option></select></div>
+          <div class="field"><label for="s-cible_pct">Vitesse cible · %/sem</label><input id="s-cible_pct" type="number" step="0.05" inputmode="decimal"></div>
+          <div class="field"><label for="s-poids_cible">Poids cible · kg</label><input id="s-poids_cible" type="number" step="0.1" inputmode="decimal" placeholder="—"></div>
+          <div class="field"><label for="s-tour_taille_cible">Taille cible · cm</label><input id="s-tour_taille_cible" type="number" step="0.1" inputmode="decimal" placeholder="—"></div>
+          <div class="field"><label for="s-fenetre">Fenêtre analyse · jours</label><select id="s-fenetre"><option value="14">14</option><option value="21">21</option><option value="28">28</option><option value="42">42</option><option value="56">56</option></select></div>
+        </div><div class="note info">La vitesse cible est signée : positive en prise de masse, négative en perte, zéro en maintien.</div></div></div>
+
+        <div class="panel"><div class="panel-h"><span class="panel-t">Cibles quotidiennes</span></div><div class="panel-b"><div class="grid responsive">
+          <div class="field"><label for="s-calories_cible">Calories</label><input id="s-calories_cible" type="number" inputmode="numeric" placeholder="—"></div>
+          <div class="field"><label for="s-proteines_cible">Protéines · g</label><input id="s-proteines_cible" type="number" inputmode="numeric" placeholder="—"></div>
+          <div class="field"><label for="s-pas_cible">Pas</label><input id="s-pas_cible" type="number" inputmode="numeric" placeholder="—"></div>
+          <div class="field"><label for="s-sommeil_cible">Sommeil · h</label><input id="s-sommeil_cible" type="number" step="0.25" inputmode="decimal" placeholder="—"></div>
+        </div></div></div>
+
+        <div class="panel"><div class="panel-h"><span class="panel-t">Profil énergétique</span></div><div class="panel-b"><div class="grid responsive">
+          <div class="field"><label for="s-sexe">Sexe formule BMR</label><select id="s-sexe"><option value="H">Homme</option><option value="F">Femme</option></select></div>
+          <div class="field"><label for="s-age">Âge</label><input id="s-age" type="number" min="12" max="100" inputmode="numeric"></div>
+          <div class="field"><label for="s-taille_cm">Taille · cm</label><input id="s-taille_cm" type="number" step="0.1" inputmode="decimal"></div>
+          <div class="field"><label for="s-bodyfat_pct">Masse grasse profil · %</label><input id="s-bodyfat_pct" type="number" step="0.1" min="0" max="60" inputmode="decimal" placeholder="0 = Mifflin"></div>
+          <div class="field"><label for="s-seance_min_defaut">Séance par défaut · min</label><input id="s-seance_min_defaut" type="number" inputmode="numeric"></div>
+        </div></div></div>
+      </div>
+
+      <aside class="sticky-side">
+        <div class="panel"><div class="panel-h"><span class="panel-t">Stockage & sauvegardes</span></div><div class="panel-b">
+          <div class="kv"><span class="k">Stockage utilisé</span><span class="v" id="storage-used">—</span></div><div class="kv"><span class="k">Persistance navigateur</span><span class="v" id="storage-persist">—</span></div>
+          <div class="row wrap" style="margin-top:12px"><button id="b-persist">Demander la persistance</button><button id="b-share">Partager JSON</button></div>
+          <div class="row wrap" style="margin-top:8px"><button id="b-csv-days">CSV journées</button><button id="b-csv-perfs">CSV séances</button></div>
+          <div class="eyebrow" style="margin-top:16px">Points de restauration</div><div id="backup-list" style="margin-top:6px"></div>
+        </div></div>
+        <div class="panel"><div class="panel-h"><span class="panel-t">Maintenance</span></div><div class="panel-b"><button class="danger wide" id="b-reset">Effacer toutes les données</button><div class="ic" style="margin-top:8px">Une sauvegarde automatique est créée avant l'effacement.</div></div></div>
+        <div class="panel"><div class="panel-h"><span class="panel-t">Version</span></div><div class="panel-b"><div class="kv"><span class="k">Application</span><span class="v">2.0.0</span></div><div class="kv"><span class="k">Moteur</span><span class="v" id="engine-version">—</span></div></div></div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<nav aria-label="Navigation principale">
+  <button id="n-saisie" aria-selected="true">Saisie</button><button id="n-analyse" aria-selected="false">Analyse</button><button id="n-perfs" aria-selected="false">Perfs</button><button id="n-reglages" aria-selected="false">Réglages</button>
+</nav>
+
+<dialog id="session-dialog">
+  <form method="dialog" id="session-form">
+    <div class="dialog-h"><span class="panel-t">Séance détaillée</span><span class="hdr-r" id="session-mode">nouvelle</span><button value="cancel" class="small" aria-label="Fermer">✕</button></div>
+    <div class="dialog-b">
+      <div class="grid responsive">
+        <div class="field"><label for="ss-date">Date</label><input id="ss-date" type="date" required></div>
+        <div class="field"><label for="ss-name">Séance</label><input id="ss-name" list="session-names" placeholder="Push A" required><datalist id="session-names"><option>Push A</option><option>Pull</option><option>Push B</option><option>Lower</option><option>Upper</option><option>Full Body</option></datalist></div>
+        <div class="field"><label for="ss-week">Semaine programme</label><input id="ss-week" type="number" min="1" step="1" required></div>
+        <div class="field"><label for="ss-duration">Durée · min</label><input id="ss-duration" type="number" min="0" inputmode="numeric"></div>
+      </div>
+      <div class="row wrap" style="margin-top:10px"><button type="button" class="small" id="b-copy-session">Charger la dernière similaire</button><label class="chip"><input id="ss-excluded" type="checkbox"> exclure des analyses</label></div>
+      <div id="exercise-list"></div>
+      <button type="button" class="wide" id="b-add-exercise">+ Exercice</button>
+      <div class="note info">Format des séries : <span class="num">80x8, 80x8, 75x10</span>. La charge peut être décimale. Une note technique crée une trace utile lors d'une rupture de référence.</div>
+    </div>
+    <div class="dialog-f"><button type="button" class="danger" id="b-delete-session">Supprimer</button><span class="grow"></span><button value="cancel">Annuler</button><button type="button" class="primary" id="b-save-session">Enregistrer</button></div>
+  </form>
+</dialog>
+
+<div id="live" class="sr-only" aria-live="polite"></div>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

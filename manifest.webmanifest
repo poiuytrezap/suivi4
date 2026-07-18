@@ -1,0 +1,25 @@
+{
+  "id": "./",
+  "name": "Suivi — panneau",
+  "short_name": "SUIVI",
+  "description": "Suivi local du poids, de la nutrition, des mensurations et des performances.",
+  "lang": "fr-FR",
+  "start_url": "./#saisie",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#12161B",
+  "theme_color": "#12161B",
+  "categories": ["health", "fitness", "utilities"],
+  "icons": [
+    {"src":"icon-180.png","sizes":"180x180","type":"image/png","purpose":"any"},
+    {"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"}
+  ],
+  "shortcuts": [
+    {"name":"Saisie du jour","short_name":"Saisie","url":"./#saisie"},
+    {"name":"Analyse","short_name":"Analyse","url":"./#analyse"},
+    {"name":"Performances","short_name":"Perfs","url":"./#perfs"}
+  ]
+}
